@@ -98,7 +98,7 @@ export function FundsPage() {
 
       <button className="btn primary block" onClick={() => open()}>+ Thêm quỹ</button>
 
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.id != null ? 'Sửa quỹ' : 'Quỹ mới'}>
+      <Sheet open={!!draft} onClose={() => setDraft(null)} onSave={save} error={error} title={draft?.id != null ? 'Sửa quỹ' : 'Quỹ mới'}>
         {draft && (
           <div className="form">
             <div className="field">
@@ -163,8 +163,6 @@ export function FundsPage() {
               <span className="field-label">Màu</span>
               <ColorPicker value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
             </div>
-            {error && <p className="form-error">{error}</p>}
-            <button className="btn primary block" onClick={save}>Lưu</button>
             {draft.id != null && <button className="btn danger block" onClick={remove}>Xoá quỹ</button>}
           </div>
         )}

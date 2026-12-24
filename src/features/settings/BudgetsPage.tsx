@@ -85,7 +85,7 @@ export function BudgetsPage() {
         + Đặt ngân sách
       </button>
 
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.id != null ? 'Sửa ngân sách' : 'Ngân sách mới'}>
+      <Sheet open={!!draft} onClose={() => setDraft(null)} onSave={save} error={error} title={draft?.id != null ? 'Sửa ngân sách' : 'Ngân sách mới'}>
         {draft && (
           <div className="form">
             <label className="field">
@@ -105,8 +105,6 @@ export function BudgetsPage() {
               <span className="field-label">Hạn mức mỗi tháng</span>
               <MoneyField value={draft.amount} onChange={(amount) => setDraft({ ...draft, amount })} placeholder="VD: 3tr" />
             </label>
-            {error && <p className="form-error">{error}</p>}
-            <button className="btn primary block" onClick={save}>Lưu</button>
             {draft.id != null && <button className="btn danger block" onClick={remove}>Xoá ngân sách</button>}
           </div>
         )}

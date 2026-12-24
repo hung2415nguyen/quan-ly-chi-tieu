@@ -296,15 +296,25 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
   animation: fade .15s ease-out;
 }
 .sheet {
-  width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
+  width: 100%; max-width: 560px; max-height: calc(100% - 12px);
+  display: flex; flex-direction: column;
   background: var(--surface); border-radius: 20px 20px 0 0;
-  padding: 8px 16px calc(var(--safe-bottom) + 20px);
   animation: up .2s ease-out;
 }
+.sheet-head {
+  flex: none; padding: 8px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
 .sheet-handle { width: 40px; height: 5px; border-radius: 3px; background: var(--border); margin: 0 auto 8px; }
-.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.sheet-head h2 { font-size: 18px; margin: 0; }
-.sheet-head .link { width: auto; }
+.sheet-head-row { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; }
+.sheet-head-row h2 { font-size: 17px; margin: 0; text-align: center; }
+.sheet-head-row .link { width: auto; padding: 8px 0; }
+.sheet-head-row .link:last-child { text-align: right; }
+.link.strong { font-weight: 700; }
+.sheet-body {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px 16px calc(var(--safe-bottom) + 20px);
+}
 .form { display: flex; flex-direction: column; gap: 14px; }
 .preview-row { display: flex; align-items: center; gap: 12px; }
 .toggle { display: flex; align-items: center; gap: 10px; }
@@ -359,3 +369,4 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
 .fund-hint { font-size: 13px; text-align: center; margin: 0 0 6px; color: var(--muted); }
 .fund-hint b { color: var(--income); }
 .fund-hint.over b { color: var(--expense); }
+.sheet-error { margin: 8px 0 0; }

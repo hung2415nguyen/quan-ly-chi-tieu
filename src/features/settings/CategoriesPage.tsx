@@ -86,7 +86,7 @@ export function CategoriesPage() {
       </section>
       <button className="btn primary block" onClick={() => open()}>+ Thêm danh mục</button>
 
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.id != null ? 'Sửa danh mục' : 'Danh mục mới'}>
+      <Sheet open={!!draft} onClose={() => setDraft(null)} onSave={save} error={error} title={draft?.id != null ? 'Sửa danh mục' : 'Danh mục mới'}>
         {draft && (
           <div className="form">
             <div className="preview-row">
@@ -114,8 +114,6 @@ export function CategoriesPage() {
                 <span>Ẩn danh mục</span>
               </label>
             )}
-            {error && <p className="form-error">{error}</p>}
-            <button className="btn primary block" onClick={save}>Lưu</button>
             {draft.id != null && <button className="btn danger block" onClick={remove}>Xoá danh mục</button>}
           </div>
         )}

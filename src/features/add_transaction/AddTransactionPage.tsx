@@ -163,6 +163,8 @@ export function AddTransactionPage() {
             value={note}
             maxLength={120}
             placeholder="Ghi chú"
+            enterKeyHint="done"
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
             onChange={(e) => setNote(e.target.value)}
           />
         </section>

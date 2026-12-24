@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Category, Transaction, Wallet } from '../data/db'
 import { formatMoney, formatMonth } from './format'
@@ -45,21 +45,80 @@ export function Icon({ icon, color, size = 40 }: { icon: string; color: string; 
   )
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/**
+ * Keep the sheet inside the part of the screen the iOS keyboard leaves visible.
+ * On iPhone the keyboard doesn't shrink the layout viewport, so a bottom-anchored
+ * fixed element ends up behind it; visualViewport tells us the real visible area.
+ */
+function useVisibleViewport(active: boolean) {
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!active || !vv) return
+    const update = () => setBox({ top: vv.offsetTop, height: vv.height })
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [active])
+  return box
+}
+
+export function Sheet({
+  open,
+  onClose,
+  title,
+  onSave,
+  saveLabel = 'Lưu',
+  error,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  /** When given, a Save button sits in the pinned header so the keyboard can never hide it. */
+  onSave?: () => void
+  saveLabel?: string
+  /** Shown under the pinned header, so it stays visible above the keyboard. */
+  error?: string
+  children: ReactNode
+}) {
+  const box = useVisibleViewport(open)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // Stop the page behind from scrolling while the sheet is open
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div
+      className="sheet-backdrop"
+      style={box ? { top: box.top, height: box.height, bottom: 'auto' } : undefined}
+      onClick={onClose}
+    >
       <div className="sheet" role="dialog" aria-modal aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" />
         <div className="sheet-head">
-          <h2>{title}</h2>
-          <button className="link" onClick={onClose}>Đóng</button>
+          <div className="sheet-handle" />
+          <div className="sheet-head-row">
+            <button className="link" onClick={onClose}>{onSave ? 'Huỷ' : 'Đóng'}</button>
+            <h2>{title}</h2>
+            {onSave ? (
+              <button className="link strong" onClick={onSave}>{saveLabel}</button>
+            ) : (
+              <span className="sheet-head-spacer" />
+            )}
+          </div>
+          {error && <p className="form-error sheet-error" role="alert">{error}</p>}
         </div>
         <div className="sheet-body">{children}</div>
       </div>

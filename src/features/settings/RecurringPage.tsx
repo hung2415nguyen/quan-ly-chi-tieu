@@ -88,7 +88,7 @@ export function RecurringPage() {
       )}
       <button className="btn primary block" onClick={() => open()} disabled={wallets.length === 0}>+ Thêm khoản định kỳ</button>
 
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.id != null ? 'Sửa khoản định kỳ' : 'Khoản định kỳ mới'}>
+      <Sheet open={!!draft} onClose={() => setDraft(null)} onSave={save} error={error} title={draft?.id != null ? 'Sửa khoản định kỳ' : 'Khoản định kỳ mới'}>
         {draft && (
           <div className="form">
             <div className="segmented">
@@ -147,8 +147,6 @@ export function RecurringPage() {
               <input type="checkbox" checked={!!draft.active} onChange={(e) => setDraft({ ...draft, active: e.target.checked ? 1 : 0 })} />
               <span>Đang bật</span>
             </label>
-            {error && <p className="form-error">{error}</p>}
-            <button className="btn primary block" onClick={save}>Lưu</button>
             {draft.id != null && <button className="btn danger block" onClick={remove}>Xoá</button>}
           </div>
         )}

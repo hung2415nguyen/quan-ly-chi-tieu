@@ -85,7 +85,7 @@ export function WalletsPage() {
       </section>
       <button className="btn primary block" onClick={() => open()}>+ Thêm ví</button>
 
-      <Sheet open={!!draft} onClose={() => setDraft(null)} title={draft?.id != null ? 'Sửa ví' : 'Ví mới'}>
+      <Sheet open={!!draft} onClose={() => setDraft(null)} onSave={save} error={error} title={draft?.id != null ? 'Sửa ví' : 'Ví mới'}>
         {draft && (
           <div className="form">
             <label className="field">
@@ -110,8 +110,6 @@ export function WalletsPage() {
                 <span>Ẩn ví (không hiện khi thêm giao dịch)</span>
               </label>
             )}
-            {error && <p className="form-error">{error}</p>}
-            <button className="btn primary block" onClick={save}>Lưu</button>
             {draft.id != null && <button className="btn danger block" onClick={remove}>Xoá ví</button>}
           </div>
         )}
