@@ -370,3 +370,11 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
 .fund-hint b { color: var(--income); }
 .fund-hint.over b { color: var(--expense); }
 .sheet-error { margin: 8px 0 0; }
+
+/* New-version banner */
+.update-banner {
+  position: fixed; z-index: 40; left: 16px; right: 16px; top: calc(var(--safe-top) + 8px);
+  max-width: 528px; margin: 0 auto; min-height: 48px; padding: 10px 14px;
+  border: 0; border-radius: 14px; background: #0b7a44; color: #fff; font-size: 15px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .3);
+}

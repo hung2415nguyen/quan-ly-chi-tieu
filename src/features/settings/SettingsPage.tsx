@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useSetting } from '../../data/repo'
 import { PageHeader } from '../../shared/ui'
+import { UpdateButton } from '../../shared/update'
 
 export function SettingsPage() {
   const pin = useSetting<string | null>('pinHash', null)
@@ -37,6 +38,7 @@ export function SettingsPage() {
         <br />
         Nhớ sao lưu định kỳ để không mất dữ liệu.
       </p>
+      <UpdateButton />
       <p className="footnote">Quản Lý Chi Tiêu · v{__APP_VERSION__}</p>
     </main>
   )

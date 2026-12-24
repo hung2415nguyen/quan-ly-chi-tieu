@@ -14,6 +14,7 @@ import { PinPage } from './features/settings/PinPage'
 import { RecurringPage } from './features/settings/RecurringPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { WalletsPage } from './features/settings/WalletsPage'
+import { UpdateBanner } from './shared/update'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 
 const tabs = [
@@ -93,6 +94,7 @@ export default function App() {
   return (
     <HashRouter>
       <ScrollTop />
+      <UpdateBanner />
       <div className="app">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
