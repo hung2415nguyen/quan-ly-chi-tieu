@@ -34,7 +34,7 @@ Ngày lập: 24/12/2026 · Thư mục: `D:\QuanLyChiTieu`
 | Nền tảng | **PWA: Vite + React + TypeScript** | Chạy trên iPhone không cần Mac/App Store |
 | Lưu dữ liệu | **IndexedDB qua Dexie** (nằm trên iPhone) | Offline, truy vấn nhanh, có migration |
 | Offline / cài đặt | `vite-plugin-pwa` (service worker + manifest) | Mở được khi mất mạng, có icon màn hình chính |
-| Biểu đồ | **Recharts** | Miễn phí, đẹp, phổ biến |
+| Biểu đồ | **SVG tự vẽ** (tròn + cột) | Nhẹ, không phụ thuộc thư viện |
 | Định dạng tiền | `Intl.NumberFormat('vi-VN')` | `1.250.000 ₫` |
 | Sao lưu | Xuất/nhập file JSON/CSV → lưu vào app Tệp / iCloud | Không cần server, không cần đăng nhập |
 | Bảo mật | Mã PIN trong app (Face ID cho web hạn chế) | Dữ liệu tiền bạc riêng tư |
@@ -144,5 +144,12 @@ Sau mỗi bước mình sẽ gửi ảnh chụp màn hình dạng iPhone để b
 
 ## 8. Đã quyết định / còn chờ
 - ✅ Plan đã được xác nhận (24/12/2026). Điện thoại: **iPhone** → làm PWA.
-- ⏳ Chọn chỗ host HTTPS để cài lên iPhone (cần trước bước 7).
+- ✅ Host: **GitHub Pages**, tự build khi push lên nhánh `main`.
 - Tên hiển thị mặc định: "Chi Tiêu".
+
+---
+
+## 9. Tiến độ (24/12/2026)
+- ✅ Bước 1–7 (MVP) xong.
+- ✅ Giai đoạn 2: ngân sách, giao dịch định kỳ, báo cáo 6 tháng, khoá PIN, xuất CSV.
+- ⏳ Giai đoạn 3 (sổ nợ, mục tiêu tiết kiệm, widget…) — làm khi cần.
