@@ -360,7 +360,10 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
 /* Daily suggestion */
-.daily-note { margin: -8px 0 12px; }
+.daily-big { font-size: 46px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin-top: -4px; }
+.daily-left { font-size: 18px; font-variant-numeric: tabular-nums; }
+.daily-card + .balance-card .balance { font-size: 24px; }
+.daily-note { margin: 4px 0 14px; }
 .daily-list { display: flex; flex-direction: column; gap: 16px; }
 .daily-row { display: flex; gap: 12px; align-items: flex-start; }
 .daily-row .grow { min-width: 0; }

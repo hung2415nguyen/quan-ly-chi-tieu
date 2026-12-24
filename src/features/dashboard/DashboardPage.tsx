@@ -67,6 +67,8 @@ export function DashboardPage() {
         </Link>
       )}
 
+      <DailyCard />
+
       <section className="card balance-card">
         <p className="muted-on-brand">Tổng số dư</p>
         <p className="balance">{formatMoney(total)}</p>
@@ -79,8 +81,6 @@ export function DashboardPage() {
           ))}
         </div>
       </section>
-
-      <DailyCard />
 
       <section className="card">
         <p className="card-title">{formatMonth(now)}</p>
