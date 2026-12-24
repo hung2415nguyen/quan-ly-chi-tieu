@@ -359,16 +359,26 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
 .shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
-/* Daily funds */
-.fund-list { display: flex; flex-direction: column; gap: 14px; }
-.fund-row { display: flex; gap: 12px; align-items: flex-start; }
-.fund-row .grow { min-width: 0; }
-.fund-total { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; }
-.hint-card { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 14px; }
-.hint-card > span:first-child { font-size: 28px; }
-.fund-hint { font-size: 13px; text-align: center; margin: 0 0 6px; color: var(--muted); }
-.fund-hint b { color: var(--income); }
-.fund-hint.over b { color: var(--expense); }
+/* Daily suggestion */
+.daily-note { margin: -8px 0 12px; }
+.daily-list { display: flex; flex-direction: column; gap: 16px; }
+.daily-row { display: flex; gap: 12px; align-items: flex-start; }
+.daily-row .grow { min-width: 0; }
+.daily-next { font-size: 12px; margin-top: 2px; }
+.daily-total { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+.daily-hint { font-size: 13px; text-align: center; margin: 0 0 6px; color: var(--muted); }
+.daily-hint b { color: var(--income); }
+.daily-hint.over b { color: var(--expense); }
+.switch {
+  -webkit-appearance: none; appearance: none; position: relative; cursor: pointer;
+  width: 50px !important; height: 30px !important; padding: 0; border: 0; border-radius: 999px; background: var(--muted);
+}
+.switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+  border-radius: 50%; background: #fff; transition: transform .15s;
+}
+.switch:checked { background: var(--brand); }
+.switch:checked::after { transform: translateX(20px); }
 .sheet-error { margin: 8px 0 0; }
 
 /* New-version banner */

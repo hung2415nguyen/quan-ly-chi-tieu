@@ -9,6 +9,7 @@ export interface Wallet {
   icon: string
   color: string
   initialBalance: number // integer đồng
+  dailyOff?: 0 | 1 // 1 = no daily spending suggestion (e.g. fixed costs)
   archived: 0 | 1
   order: number
 }
@@ -60,19 +61,6 @@ export interface Recurring {
   active: 0 | 1
 }
 
-/** Daily allowance for a group of expense categories; unspent money rolls over to the next day. */
-export interface Fund {
-  id: number
-  name: string
-  icon: string
-  color: string
-  dailyAmount: number // integer đồng per day
-  categoryIds: number[]
-  startDate: string // YYYY-MM-DD, first day the fund counts
-  resetMonthly: 0 | 1 // 1 = start fresh on day 1 of each month
-  order: number
-}
-
 export interface Setting {
   key: string
   value: unknown
@@ -85,7 +73,8 @@ export const db = new Dexie('quan-ly-chi-tieu') as Dexie & {
   budgets: EntityTable<Budget, 'id'>
   recurring: EntityTable<Recurring, 'id'>
   settings: EntityTable<Setting, 'key'>
-  funds: EntityTable<Fund, 'id'>
+  /** Unused since 1.3.0; kept so existing databases and backups still open. */
+  funds: EntityTable<{ id: number }, 'id'>
 }
 
 db.version(1).stores({

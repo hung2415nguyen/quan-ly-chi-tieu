@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { db, type TxType } from '../../data/db'
-import { deleteTransaction, saveTransaction, setSetting, useCategories, useFundStatuses, useWallets } from '../../data/repo'
+import { deleteTransaction, saveTransaction, setSetting, useCategories, useWallets } from '../../data/repo'
+import { useDailyStatuses } from '../../data/daily'
 import { formatMoney, formatNumber, today } from '../../shared/format'
 import { Icon } from '../../shared/ui'
 
@@ -21,7 +22,7 @@ export function AddTransactionPage() {
 
   const wallets = useWallets()
   const categories = useCategories()
-  const fundStatuses = useFundStatuses()
+  const dailyStatuses = useDailyStatuses()
 
   const [loaded, setLoaded] = useState(editId == null)
   const [type, setType] = useState<TxType>('expense')
@@ -108,12 +109,12 @@ export function AddTransactionPage() {
     goBack()
   }
 
-  // Show today's daily-fund balance for the picked category (new expenses dated today only).
-  const fund =
-    editId == null && type === 'expense' && categoryId != null && date === today()
-      ? fundStatuses?.find((s) => s.started && s.fund.categoryIds.includes(categoryId))
+  // Show what is left of today's suggestion for the picked wallet (new expenses dated today only).
+  const daily =
+    editId == null && type === 'expense' && date === today()
+      ? dailyStatuses?.find((s) => s.wallet.id === walletId)
       : undefined
-  const after = fund ? fund.remaining - amount : 0
+  const after = daily ? daily.remaining - amount : 0
 
   if (!loaded) return <main className="page" />
 
@@ -223,10 +224,11 @@ export function AddTransactionPage() {
 
       <div className="keypad-wrap">
         {error && <p className="form-error" role="alert">{error}</p>}
-        {!error && fund && (
-          <p className={'fund-hint' + (after < 0 ? ' over' : '')}>
-            {fund.fund.icon} Quỹ {fund.fund.name} hôm nay còn <b>{formatMoney(fund.remaining)}</b>
-            {amount > 0 && (after >= 0 ? <> → sau khoản này còn <b>{formatMoney(after)}</b></> : <> → sẽ lố <b>{formatMoney(-after)}</b></>)}
+        {!error && daily && (
+          <p className={'daily-hint' + (after < 0 ? ' over' : '')}>
+            {daily.wallet.icon} {daily.wallet.name}: hôm nay{' '}
+            {after < 0 ? 'vượt' : 'còn'} <b>{formatMoney(Math.abs(after))}</b>
+            {amount > 0 && ' sau khoản này'}
           </p>
         )}
         <div className="keypad">

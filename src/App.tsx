@@ -9,7 +9,6 @@ import { ReportsPage } from './features/reports/ReportsPage'
 import { BackupPage } from './features/settings/BackupPage'
 import { BudgetsPage } from './features/settings/BudgetsPage'
 import { CategoriesPage } from './features/settings/CategoriesPage'
-import { FundsPage } from './features/settings/FundsPage'
 import { PinPage } from './features/settings/PinPage'
 import { RecurringPage } from './features/settings/RecurringPage'
 import { SettingsPage } from './features/settings/SettingsPage'
@@ -106,7 +105,6 @@ export default function App() {
           <Route path="/cai-dat/vi" element={<WalletsPage />} />
           <Route path="/cai-dat/danh-muc" element={<CategoriesPage />} />
           <Route path="/cai-dat/ngan-sach" element={<BudgetsPage />} />
-          <Route path="/cai-dat/quy" element={<FundsPage />} />
           <Route path="/cai-dat/dinh-ky" element={<RecurringPage />} />
           <Route path="/cai-dat/sao-luu" element={<BackupPage />} />
           <Route path="/cai-dat/pin" element={<PinPage />} />

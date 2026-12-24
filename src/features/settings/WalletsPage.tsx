@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { db, type Wallet } from '../../data/db'
 import { useBalances, useWallets } from '../../data/repo'
+import { useDailyStatuses } from '../../data/daily'
 import { formatMoney } from '../../shared/format'
 import { MoneyField } from '../../shared/MoneyField'
 import { ColorPicker, EmojiPicker, Icon, PageHeader, Sheet } from '../../shared/ui'
 
-type Draft = { id?: number; name: string; icon: string; color: string; balance: number; archived: 0 | 1 }
+type Draft = { id?: number; name: string; icon: string; color: string; balance: number; archived: 0 | 1; dailyOff: 0 | 1 }
 
 export function WalletsPage() {
   const wallets = useWallets(true)
   const balances = useBalances()
+  const daily = useDailyStatuses()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState('')
 
@@ -19,8 +21,8 @@ export function WalletsPage() {
     setError('')
     setDraft(
       w
-        ? { id: w.id, name: w.name, icon: w.icon, color: w.color, balance: balances?.get(w.id) ?? 0, archived: w.archived }
-        : { name: '', icon: '💳', color: '#1c7ed6', balance: 0, archived: 0 },
+        ? { id: w.id, name: w.name, icon: w.icon, color: w.color, balance: balances?.get(w.id) ?? 0, archived: w.archived, dailyOff: w.dailyOff ?? 0 }
+        : { name: '', icon: '💳', color: '#1c7ed6', balance: 0, archived: 0, dailyOff: 0 },
     )
   }
 
@@ -38,11 +40,12 @@ export function WalletsPage() {
         icon: draft.icon,
         color: draft.color,
         archived: draft.archived,
+        dailyOff: draft.dailyOff,
         initialBalance: w.initialBalance + (draft.balance - current),
       })
     } else {
       const order = wallets.length ? Math.max(...wallets.map((w) => w.order)) + 1 : 0
-      await db.wallets.add({ name, icon: draft.icon, color: draft.color, initialBalance: draft.balance, archived: 0, order } as Wallet)
+      await db.wallets.add({ name, icon: draft.icon, color: draft.color, initialBalance: draft.balance, archived: 0, dailyOff: draft.dailyOff, order } as Wallet)
     }
     setDraft(null)
   }
@@ -75,9 +78,16 @@ export function WalletsPage() {
         {wallets.map((w) => (
           <button key={w.id} className={'list-item' + (w.archived ? ' dim' : '')} onClick={() => open(w)}>
             <Icon icon={w.icon} color={w.color} />
-            <span className="grow">
-              {w.name}
-              {w.archived ? <span className="muted"> · đã ẩn</span> : null}
+            <span className="grow tx-main">
+              <span>
+                {w.name}
+                {w.archived ? <span className="muted"> · đã ẩn</span> : null}
+              </span>
+              {!w.archived && daily && (
+                <span className="tx-sub">
+                  {w.dailyOff ? 'Không đề xuất' : `Đề xuất ${formatMoney(daily.find((s) => s.wallet.id === w.id)?.suggested ?? 0)}/ngày`}
+                </span>
+              )}
             </span>
             <span className={(balances?.get(w.id) ?? 0) < 0 ? 'expense' : ''}>{formatMoney(balances?.get(w.id) ?? 0)}</span>
           </button>
@@ -95,6 +105,14 @@ export function WalletsPage() {
             <label className="field">
               <span className="field-label">{draft.id != null ? 'Số dư hiện tại' : 'Số dư ban đầu'}</span>
               <MoneyField value={draft.balance} allowNegative onChange={(v) => setDraft({ ...draft, balance: v })} />
+            </label>
+            <label className="toggle">
+              <input type="checkbox" role="switch" className="switch" checked={!draft.dailyOff} onChange={(e) => setDraft({ ...draft, dailyOff: e.target.checked ? 0 : 1 })} />
+              <span>
+                Đề xuất chi tiêu hằng ngày
+                <br />
+                <span className="muted">Tắt với ví cố định như tiền nhà, tiết kiệm</span>
+              </span>
             </label>
             <div className="field">
               <span className="field-label">Biểu tượng</span>

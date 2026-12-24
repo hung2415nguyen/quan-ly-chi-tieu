@@ -152,5 +152,5 @@ Sau mỗi bước mình sẽ gửi ảnh chụp màn hình dạng iPhone để b
 ## 9. Tiến độ (24/12/2026)
 - ✅ Bước 1–7 (MVP) xong.
 - ✅ Giai đoạn 2: ngân sách, giao dịch định kỳ, báo cáo 6 tháng, khoá PIN, xuất CSV.
-- ✅ Thêm: **Quỹ hằng ngày** — hạn mức mỗi ngày theo danh mục (VD ăn 60k, xăng 10k), dư cộng sang hôm sau, lố thì trừ hôm sau; mặc định làm mới đầu tháng.
+- ✅ Thêm: **Đề xuất chi tiêu hằng ngày** — tiền trong mỗi ví chia đều cho số ngày còn lại của tháng (tính cả hôm nay); tiêu dư/lố thì hôm sau tự chia lại; tắt được cho từng ví (VD ví cố định).
 - ⏳ Giai đoạn 3 (sổ nợ, mục tiêu tiết kiệm, widget…) — làm khi cần.

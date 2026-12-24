@@ -9,7 +9,6 @@ export function SettingsPage() {
   const items = [
     { to: 'vi', icon: '👛', label: 'Ví / tài khoản' },
     { to: 'danh-muc', icon: '🏷️', label: 'Danh mục' },
-    { to: 'quy', icon: '🗓️', label: 'Quỹ hằng ngày' },
     { to: 'ngan-sach', icon: '🎯', label: 'Ngân sách tháng' },
     { to: 'dinh-ky', icon: '🔁', label: 'Giao dịch định kỳ' },
     {
