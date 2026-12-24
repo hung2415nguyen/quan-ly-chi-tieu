@@ -11,6 +11,7 @@ import {
   useSetting,
   useWallets,
 } from '../../data/repo'
+import { BalanceTitle, HIDDEN_BALANCE, useBalanceVisible } from '../../shared/balancePrivacy'
 import { EmptyState } from '../../shared/EmptyState'
 import { formatMoney, formatMonth, formatShort, startOfMonth } from '../../shared/format'
 import { Icon, PageHeader, ProgressBar, TxRow } from '../../shared/ui'
@@ -28,6 +29,7 @@ export function DashboardPage() {
   const allWallets = useWallets(true)
   const categories = useCategories(true)
   const balances = useBalances()
+  const shown = useBalanceVisible()
   const budgets = useLiveQuery(() => db.budgets.toArray()) ?? []
   const txCount = useLiveQuery(() => db.transactions.count()) ?? 0
   const lastBackup = useSetting<string | null>('lastBackup', null)
@@ -70,13 +72,13 @@ export function DashboardPage() {
       <DailyCard />
 
       <section className="card balance-card">
-        <p className="muted-on-brand">Tổng số dư</p>
-        <p className="balance">{formatMoney(total)}</p>
+        <BalanceTitle />
+        <p className="balance">{shown ? formatMoney(total) : HIDDEN_BALANCE}</p>
         <div className="wallet-strip">
           {wallets.map((w) => (
             <Link key={w.id} to="/cai-dat/vi" className="wallet-pill">
               <span>{w.icon} {w.name}</span>
-              <strong>{formatShort(balances?.get(w.id) ?? 0)}</strong>
+              <strong>{shown ? formatShort(balances?.get(w.id) ?? 0) : HIDDEN_BALANCE}</strong>
             </Link>
           ))}
         </div>

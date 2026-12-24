@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { db, type Wallet } from '../../data/db'
 import { useBalances, useWallets } from '../../data/repo'
 import { useDailyStatuses } from '../../data/daily'
+import { BalanceTitle, HIDDEN_BALANCE, useBalanceVisible } from '../../shared/balancePrivacy'
 import { formatMoney } from '../../shared/format'
 import { MoneyField } from '../../shared/MoneyField'
 import { ColorPicker, EmojiPicker, Icon, PageHeader, Sheet } from '../../shared/ui'
@@ -11,6 +12,7 @@ type Draft = { id?: number; name: string; icon: string; color: string; balance: 
 export function WalletsPage() {
   const wallets = useWallets(true)
   const balances = useBalances()
+  const shown = useBalanceVisible()
   const daily = useDailyStatuses()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState('')
@@ -71,8 +73,8 @@ export function WalletsPage() {
     <main className="page">
       <PageHeader title="Ví / tài khoản" back />
       <section className="card balance-card slim">
-        <p className="muted-on-brand">Tổng số dư</p>
-        <p className="balance">{formatMoney(total)}</p>
+        <BalanceTitle />
+        <p className="balance">{shown ? formatMoney(total) : HIDDEN_BALANCE}</p>
       </section>
       <section className="card list">
         {wallets.map((w) => (
@@ -89,7 +91,9 @@ export function WalletsPage() {
                 </span>
               )}
             </span>
-            <span className={(balances?.get(w.id) ?? 0) < 0 ? 'expense' : ''}>{formatMoney(balances?.get(w.id) ?? 0)}</span>
+            <span className={shown && (balances?.get(w.id) ?? 0) < 0 ? 'expense' : ''}>
+              {shown ? formatMoney(balances?.get(w.id) ?? 0) : HIDDEN_BALANCE}
+            </span>
           </button>
         ))}
       </section>
