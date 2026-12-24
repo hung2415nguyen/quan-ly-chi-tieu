@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useCloudState } from '../../data/cloud/sync'
 import { useSetting } from '../../data/repo'
 import { PageHeader } from '../../shared/ui'
 import { UpdateButton } from '../../shared/update'
@@ -6,6 +7,7 @@ import { UpdateButton } from '../../shared/update'
 export function SettingsPage() {
   const pin = useSetting<string | null>('pinHash', null)
   const lastBackup = useSetting<string | null>('lastBackup', null)
+  const cloud = useCloudState()
   const items = [
     { to: 'vi', icon: '👛', label: 'Ví / tài khoản' },
     { to: 'danh-muc', icon: '🏷️', label: 'Danh mục' },
@@ -15,7 +17,7 @@ export function SettingsPage() {
       to: 'sao-luu',
       icon: '💾',
       label: 'Sao lưu & khôi phục',
-      hint: lastBackup ? new Date(lastBackup).toLocaleDateString('vi-VN') : 'Chưa có',
+      hint: cloud ? (cloud.problem ? 'Cần xem lại' : 'Tự động') : lastBackup ? new Date(lastBackup).toLocaleDateString('vi-VN') : 'Chưa có',
     },
     { to: 'pin', icon: '🔒', label: 'Khoá bằng mã PIN', hint: pin ? 'Đang bật' : 'Tắt' },
   ]
@@ -33,9 +35,15 @@ export function SettingsPage() {
         ))}
       </nav>
       <p className="footnote">
-        Dữ liệu chỉ lưu trên máy này, không gửi đi đâu.
-        <br />
-        Nhớ sao lưu định kỳ để không mất dữ liệu.
+        {cloud ? (
+          <>Dữ liệu lưu trên máy này và tự sao lưu lên mạng, đã mã hoá.</>
+        ) : (
+          <>
+            Dữ liệu chỉ lưu trên máy này, không gửi đi đâu.
+            <br />
+            Bật tự động sao lưu để không mất dữ liệu.
+          </>
+        )}
       </p>
       <UpdateButton />
       <p className="footnote">Quản Lý Chi Tiêu · v{__APP_VERSION__}</p>

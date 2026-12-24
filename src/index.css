@@ -132,6 +132,7 @@ p, h1 { margin: 0; }
   display: grid; grid-template-columns: repeat(3, 1fr);
   background: var(--border); border-radius: 12px; padding: 3px;
 }
+.segmented.two { grid-template-columns: repeat(2, 1fr); }
 .segmented button { border: 0; background: transparent; padding: 8px; border-radius: 10px; }
 .segmented button.on { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 .segmented button.on.chi { color: var(--expense); }
@@ -393,3 +394,8 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
   border: 0; border-radius: 14px; background: #0b7a44; color: #fff; font-size: 15px;
   box-shadow: 0 6px 20px rgb(0 0 0 / .3);
 }
+
+/* Cloud backup */
+.cloud-title { margin-bottom: 4px; }
+.cloud-list { display: flex; flex-direction: column; gap: 8px; }
+.link.cloud-logout { width: 100%; text-align: center; }

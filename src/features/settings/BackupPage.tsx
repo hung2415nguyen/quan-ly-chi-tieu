@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
+import { disconnect, useCloudState } from '../../data/cloud/sync'
 import { db } from '../../data/db'
 import { exportBackup, exportCsv, importBackup, setSetting, useSetting, type BackupFile } from '../../data/repo'
 import { today } from '../../shared/format'
 import { PageHeader } from '../../shared/ui'
+import { CloudBackupCard } from './CloudBackupCard'
 
 /** On iPhone the share sheet lets the user save to Files / iCloud Drive; elsewhere fall back to a download. */
 async function shareOrDownload(name: string, content: string, mime: string) {
@@ -28,6 +30,7 @@ async function shareOrDownload(name: string, content: string, mime: string) {
 }
 
 export function BackupPage() {
+  const cloud = useCloudState()
   const lastBackup = useSetting<string | null>('lastBackup', null)
   const count = useLiveQuery(() => db.transactions.count()) ?? 0
   const fileRef = useRef<HTMLInputElement>(null)
@@ -62,8 +65,10 @@ export function BackupPage() {
   }
 
   const wipe = async () => {
-    if (!confirm('Xoá TOÀN BỘ dữ liệu (giao dịch, ví, danh mục…)? Không thể hoàn tác.')) return
+    if (!confirm('Xoá TOÀN BỘ dữ liệu trên máy này (giao dịch, ví, danh mục…)? Không thể hoàn tác.')) return
     if (!confirm('Chắc chắn? Hãy sao lưu trước nếu cần.')) return
+    // Sign out first, otherwise the empty app would be tied to the old backup.
+    if (cloud) await disconnect().catch(() => {})
     await db.delete()
     location.reload()
   }
@@ -71,17 +76,20 @@ export function BackupPage() {
   return (
     <main className="page">
       <PageHeader title="Sao lưu & khôi phục" back />
+      <CloudBackupCard />
+
       <section className="card">
-        <p>Dữ liệu chỉ nằm trên máy này ({count} giao dịch).</p>
+        <p className="card-title">Sao lưu bằng file</p>
+        <p>{cloud ? 'Trên máy này có' : 'Dữ liệu chỉ nằm trên máy này:'} {count} giao dịch.</p>
         <p className="muted">
-          Lần sao lưu gần nhất: {lastBackup ? new Date(lastBackup).toLocaleString('vi-VN') : 'chưa có'}
+          Lần tạo file gần nhất: {lastBackup ? new Date(lastBackup).toLocaleString('vi-VN') : 'chưa có'}
         </p>
         <p className="muted small-gap">
           Trên iPhone: bấm Sao lưu → chọn <b>Lưu vào Tệp</b> (iCloud Drive) để giữ file an toàn.
         </p>
       </section>
 
-      <button className="btn primary block" onClick={doBackup}>💾 Sao lưu (file JSON)</button>
+      <button className="btn block" onClick={doBackup}>💾 Sao lưu (file JSON)</button>
       <button className="btn block" onClick={() => fileRef.current?.click()}>📂 Khôi phục từ file</button>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => doImport(e.target.files?.[0])} />
       <button className="btn block" onClick={doCsv}>📄 Xuất CSV (mở bằng Excel / Numbers)</button>

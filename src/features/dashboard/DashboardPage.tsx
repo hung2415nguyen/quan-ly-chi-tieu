@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router-dom'
+import { useCloudState } from '../../data/cloud/sync'
 import { db } from '../../data/db'
 import {
   totals,
@@ -18,6 +19,7 @@ import { Icon, PageHeader, ProgressBar, TxRow } from '../../shared/ui'
 import { DailyCard } from './DailyCard'
 
 const BACKUP_REMIND_DAYS = 14
+const CLOUD_STALE_MS = 3 * 86_400_000
 
 export function DashboardPage() {
   const navigate = useNavigate()
@@ -57,15 +59,21 @@ export function DashboardPage() {
     .slice(0, 4)
 
   const daysSinceBackup = lastBackup ? (Date.now() - new Date(lastBackup).getTime()) / 86_400_000 : Infinity
-  const remindBackup = txCount >= 5 && daysSinceBackup > BACKUP_REMIND_DAYS
+  const cloud = useCloudState()
+  const cloudTrouble = !!cloud && (!!cloud.problem || (cloud.pendingSince != null && Date.now() - cloud.pendingSince > CLOUD_STALE_MS))
+  const remindBackup = cloud === null && txCount >= 5 && daysSinceBackup > BACKUP_REMIND_DAYS
 
   return (
     <main className="page">
       <PageHeader title="Tổng quan" />
 
+      {cloudTrouble && (
+        <Link to="/cai-dat/sao-luu" className="banner">⚠️ Tự động sao lưu đang tạm ngưng. Bấm để xem.</Link>
+      )}
+
       {remindBackup && (
         <Link to="/cai-dat/sao-luu" className="banner">
-          💾 {lastBackup ? `Đã ${Math.floor(daysSinceBackup)} ngày chưa sao lưu.` : 'Bạn chưa sao lưu lần nào.'} Bấm để sao lưu ngay.
+          💾 {lastBackup ? `Đã ${Math.floor(daysSinceBackup)} ngày chưa sao lưu.` : 'Bạn chưa sao lưu lần nào.'} Bấm để bật tự động sao lưu.
         </Link>
       )}
 
