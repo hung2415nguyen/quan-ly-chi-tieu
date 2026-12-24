@@ -14,6 +14,7 @@ import {
 import { EmptyState } from '../../shared/EmptyState'
 import { formatMoney, formatMonth, formatShort, startOfMonth } from '../../shared/format'
 import { Icon, PageHeader, ProgressBar, TxRow } from '../../shared/ui'
+import { TodayFundsCard } from './TodayFundsCard'
 
 const BACKUP_REMIND_DAYS = 14
 
@@ -78,6 +79,8 @@ export function DashboardPage() {
           ))}
         </div>
       </section>
+
+      <TodayFundsCard />
 
       <section className="card">
         <p className="card-title">{formatMonth(now)}</p>

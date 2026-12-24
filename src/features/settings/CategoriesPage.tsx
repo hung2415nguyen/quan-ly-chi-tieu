@@ -41,9 +41,13 @@ export function CategoriesPage() {
       return
     }
     if (!confirm('Xoá danh mục này?')) return
-    await db.transaction('rw', db.categories, db.budgets, async () => {
-      await db.categories.delete(draft.id!)
-      await db.budgets.where('categoryId').equals(draft.id!).delete()
+    const id = draft.id
+    await db.transaction('rw', db.categories, db.budgets, db.funds, async () => {
+      await db.categories.delete(id)
+      await db.budgets.where('categoryId').equals(id).delete()
+      await db.funds.toCollection().modify((f) => {
+        f.categoryIds = f.categoryIds.filter((c) => c !== id)
+      })
     })
     setDraft(null)
   }

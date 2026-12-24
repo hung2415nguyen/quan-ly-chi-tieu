@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Category, type Recurring, type Transaction, type Wallet } from './db'
+import { db, type Category, type Fund, type Recurring, type Transaction, type Wallet } from './db'
 import { monthRange, parseISODate, toISODate, today } from '../shared/format'
 
 // ---------- Queries (React hooks) ----------
@@ -169,9 +169,67 @@ export async function processRecurring(): Promise<number> {
   return created
 }
 
+// ---------- Daily funds ----------
+
+export interface FundStatus {
+  fund: Fund
+  started: boolean // false if startDate is in the future
+  periodStart: string
+  carry: number // rolled over from earlier days this period (negative = overspent)
+  allowance: number // dailyAmount + carry
+  spentToday: number
+  remaining: number // allowance - spentToday
+}
+
+function daysBetween(a: string, b: string): number {
+  return Math.round((parseISODate(b).getTime() - parseISODate(a).getTime()) / 86_400_000)
+}
+
+export function fundPeriodStart(fund: Fund, day: string): string {
+  if (!fund.resetMonthly) return fund.startDate
+  const monthStart = day.slice(0, 8) + '01'
+  return fund.startDate > monthStart ? fund.startDate : monthStart
+}
+
+/** Pure calculation so it can be tested; `txs` must cover [periodStart, day]. */
+export function computeFundStatus(fund: Fund, txs: Transaction[], day: string): FundStatus {
+  const periodStart = fundPeriodStart(fund, day)
+  const started = periodStart <= day
+  const cats = new Set(fund.categoryIds)
+  let spentBefore = 0
+  let spentToday = 0
+  if (started) {
+    for (const t of txs) {
+      if (t.type !== 'expense' || t.categoryId == null || !cats.has(t.categoryId)) continue
+      if (t.date < periodStart || t.date > day) continue
+      if (t.date === day) spentToday += t.amount
+      else spentBefore += t.amount
+    }
+  }
+  const daysBefore = started ? daysBetween(periodStart, day) : 0
+  const carry = fund.dailyAmount * daysBefore - spentBefore
+  const allowance = started ? fund.dailyAmount + carry : 0
+  return { fund, started, periodStart, carry, allowance, spentToday, remaining: allowance - spentToday }
+}
+
+export function useFunds(): Fund[] {
+  return useLiveQuery(() => db.funds.orderBy('order').toArray()) ?? []
+}
+
+export function useFundStatuses(): FundStatus[] | undefined {
+  return useLiveQuery(async () => {
+    const funds = await db.funds.orderBy('order').toArray()
+    if (!funds.length) return []
+    const day = today()
+    const from = funds.map((f) => fundPeriodStart(f, day)).reduce((a, b) => (a < b ? a : b))
+    const txs = from <= day ? await db.transactions.where('date').between(from, day, true, true).toArray() : []
+    return funds.map((f) => computeFundStatus(f, txs, day))
+  })
+}
+
 // ---------- Backup ----------
 
-const TABLES = ['wallets', 'categories', 'transactions', 'budgets', 'recurring', 'settings'] as const
+const TABLES = ['wallets', 'categories', 'transactions', 'budgets', 'recurring', 'settings', 'funds'] as const
 
 export interface BackupFile {
   app: 'quan-ly-chi-tieu'

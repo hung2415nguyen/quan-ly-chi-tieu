@@ -348,3 +348,14 @@ a.list-item, button.list-item { text-decoration: none; width: 100%; background: 
 .key.round { height: 68px; border-radius: 50%; aspect-ratio: 1; justify-self: center; background: var(--surface); border: 1px solid var(--border); }
 .shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+/* Daily funds */
+.fund-list { display: flex; flex-direction: column; gap: 14px; }
+.fund-row { display: flex; gap: 12px; align-items: flex-start; }
+.fund-row .grow { min-width: 0; }
+.fund-total { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; }
+.hint-card { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 14px; }
+.hint-card > span:first-child { font-size: 28px; }
+.fund-hint { font-size: 13px; text-align: center; margin: 0 0 6px; color: var(--muted); }
+.fund-hint b { color: var(--income); }
+.fund-hint.over b { color: var(--expense); }
